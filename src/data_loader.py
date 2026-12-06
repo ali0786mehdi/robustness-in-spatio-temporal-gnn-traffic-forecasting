@@ -57,41 +57,13 @@ def load_csv(filepath):
 
 
 def handle_missing_values(data):
+    """Carry the last observed nonzero reading forward for each sensor.
+
+    Leading gaps retain the zero sentinel until a sensor has an observation.
+    This keeps each cleaned prefix independent of future timestamps.
     """
-    Handle missing and zero values in traffic data.
-    Strategy: forward-fill → backward-fill → column mean.
-
-    Args:
-        data (np.ndarray): Raw data, shape (T, N).
-
-    Returns:
-        np.ndarray: Cleaned data.
-    """
-    # Convert to DataFrame for easy filling
-    df = pd.DataFrame(data)
-
-    # Forward fill then backward fill
-    df = df.ffill().bfill()
-
-    # Fill any remaining NaNs with column mean
-    df = df.fillna(df.mean())
-
-    # If still NaN (entire column was NaN), fill with 0
-    df = df.fillna(0)
-
-    cleaned = df.values.astype(np.float32)
-
-    # Replace zeros with column mean (0 usually means sensor failure in traffic data)
-    for col in range(cleaned.shape[1]):
-        col_data = cleaned[:, col]
-        mask = col_data == 0
-        if mask.sum() > 0 and mask.sum() < len(col_data):
-            col_mean = col_data[~mask].mean()
-            cleaned[mask, col] = col_mean
-
-    print(f"  After cleaning — NaN: {np.isnan(cleaned).sum()}, Zeros: {(cleaned == 0).sum()}")
-
-    return cleaned
+    readings = pd.DataFrame(data)
+    return readings.mask(readings.eq(0)).ffill().fillna(0).to_numpy(dtype=np.float32)
 
 
 def normalize_data(data, mean=None, std=None):
