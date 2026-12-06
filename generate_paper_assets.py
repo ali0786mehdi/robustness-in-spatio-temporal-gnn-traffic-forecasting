@@ -92,9 +92,10 @@ def generate_dataset_stats():
 def generate_main_results_table():
     """Generate LaTeX table comparing all models on METR-LA."""
     baselines = load_json("METR-LA_baselines_results.json")
-    if baselines is None:
-        print("  ⚠ METR-LA baselines results not found")
-        return
+    gnn = load_json("METR-LA_gnn_results.json")
+    if baselines is None or gnn is None:
+        raise FileNotFoundError("Main comparison requires both METR-LA baseline and GNN metrics.")
+    results = {**baselines, **gnn}
 
     # Model order for paper
     model_order = [
@@ -118,19 +119,21 @@ def generate_main_results_table():
     csv_rows = ["Model,Horizon,MAE,RMSE,MAPE"]
 
     for model in model_order:
-        if model in baselines:
-            r = baselines[model]
-            row_parts = []
-            for h in ["15min", "30min", "60min"]:
-                if h in r:
-                    mae  = r[h]["MAE"]
-                    rmse = r[h]["RMSE"]
-                    mape = r[h]["MAPE"]
-                    row_parts.append(f"{mae:.3f} & {rmse:.3f} & {mape:.2f}")
-                    csv_rows.append(f"{model},{h},{mae:.4f},{rmse:.4f},{mape:.4f}")
-                else:
-                    row_parts.append("— & — & —")
-            latex.append(f"{model} & " + " & ".join(row_parts) + r" \\")
+        r = results.get(model, {})
+        if not r:
+            print(f"  Missing archived metrics for {model}")
+        row_parts = []
+        for h in ["15min", "30min", "60min"]:
+            if h in r:
+                mae  = r[h]["MAE"]
+                rmse = r[h]["RMSE"]
+                mape = r[h]["MAPE"]
+                row_parts.append(f"{mae:.3f} & {rmse:.3f} & {mape:.2f}")
+                csv_rows.append(f"{model},{h},{mae:.4f},{rmse:.4f},{mape:.4f}")
+            else:
+                row_parts.append("— & — & —")
+                csv_rows.append(f"{model},{h},,,")
+        latex.append(f"{model} & " + " & ".join(row_parts) + r" \\")
 
     latex.append(r"\bottomrule")
     latex.append(r"\end{tabular}")

@@ -164,9 +164,15 @@ def run_gnn_on_dataset(dataset_name, ablation=None, max_epochs=None,
             print(f"  DCRNN failed: {e}")
             import traceback; traceback.print_exc()
 
-    # Save results
+    missing = set(models) - {name.lower() for name in all_results}
+    if missing:
+        raise RuntimeError(f"Could not evaluate {', '.join(sorted(missing))}; existing reports preserved.")
+
+    # Keep an explicitly requested single-model run separate from the joint comparison.
     metrics_dir = os.path.join(config.RESULTS_DIR, 'metrics')
     save_name = dataset_name + f"_gnn{'_' + ablation if ablation else ''}"
+    if len(models) == 1:
+        save_name += f"_{models[0]}"
     save_results(all_results, metrics_dir, save_name)
     save_efficiency(histories, metrics_dir, save_name)
 
