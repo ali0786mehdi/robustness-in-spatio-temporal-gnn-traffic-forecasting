@@ -231,7 +231,11 @@ def run_baselines_on_dataset(dataset_name):
     except Exception as e:
         print(f"  LSTM failed: {e}")
 
-    # Save results
+    expected = {"Persistence", "HistoricalAverage", "ARIMA", "RandomForest", "LSTM"}
+    missing = expected.difference(all_results)
+    if missing:
+        raise RuntimeError(f"Could not evaluate {', '.join(sorted(missing))}; existing reports preserved.")
+
     metrics_dir = os.path.join(config.RESULTS_DIR, 'metrics')
     save_results(all_results, metrics_dir, dataset_name + '_baselines')
     save_efficiency(histories, metrics_dir, dataset_name + '_baselines')
