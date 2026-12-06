@@ -62,6 +62,8 @@ This project directly addresses that gap by stress-testing seven models — from
 
 ## Key Findings
 
+**Preprocessing version.** The committed metrics and plots below come from the earlier cleaning pipeline, which used backward filling and full-series sensor means. The current loader fills missing readings from past observations only. Reproducing the comparison with this change requires retraining the models and regenerating the metrics. The size and direction of any change in rankings are unknown.
+
 ### 🏆 Accuracy Rankings (Overall MAE, lower is better)
 
 | Rank | Model | METR-LA | PEMS-BAY | Type |
