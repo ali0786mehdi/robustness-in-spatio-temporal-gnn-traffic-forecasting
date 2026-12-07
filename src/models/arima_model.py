@@ -89,31 +89,15 @@ class ARIMAForecaster:
             if params is None:
                 continue  # Keep naive prediction
 
-            # Subsample test for speed (sample ~200 points, interpolate rest)
-            test_indices = list(range(0, num_test, max(1, num_test // 200)))
-            if num_test - 1 not in test_indices:
-                test_indices.append(num_test - 1)
-
-            forecasts = {}
-            for t in test_indices:
+            for t in range(num_test):
                 history = test_X[t, :, sensor_idx]
                 try:
-                    m = ARIMA(history, order=self.order,
-                              enforce_stationarity=False,
-                              enforce_invertibility=False)
-                    res = m.filter(params)
-                    forecasts[t] = res.forecast(steps=pred_len)
+                    model = ARIMA(history, order=self.order,
+                                  enforce_stationarity=False,
+                                  enforce_invertibility=False)
+                    predictions[t, :, sensor_idx] = model.filter(params).forecast(steps=pred_len)
                 except Exception:
-                    forecasts[t] = np.full(pred_len, history[-1])
-
-            # Fill non-sampled indices with nearest sampled forecast
-            sorted_indices = sorted(forecasts.keys())
-            for t in range(num_test):
-                if t in forecasts:
-                    predictions[t, :, sensor_idx] = forecasts[t]
-                else:
-                    nearest = min(sorted_indices, key=lambda x: abs(x - t))
-                    predictions[t, :, sensor_idx] = forecasts[nearest]
+                    continue  # Retain this window's last observed value.
 
         return predictions
 

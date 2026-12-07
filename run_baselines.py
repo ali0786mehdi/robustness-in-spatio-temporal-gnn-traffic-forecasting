@@ -76,16 +76,9 @@ def run_arima(splits, dataset_name, mean, std):
     train_X, train_Y = splits['train']
     test_X, test_Y = splits['test']
 
-    # ARIMA needs the raw training time series (not sequences)
-    # Reconstruct from first sequence + subsequent first steps
-    T_train = len(train_X) + config.SEQ_LEN - 1
-    num_sensors = train_X.shape[2]
-
-    # Build full training series from sequences
-    train_series = np.zeros((T_train, num_sensors))
-    train_series[:config.SEQ_LEN] = train_X[0]
-    for i in range(1, len(train_X)):
-        train_series[config.SEQ_LEN + i - 1] = train_X[i, -1]
+    # Overlapping windows advance by one timestamp. The final target
+    # window contains the training observations after the last input.
+    train_series = np.concatenate((train_X[0], train_X[1:, -1], train_Y[-1]), axis=0)
 
     model = ARIMAForecaster(
         order=config.ARIMA_ORDER,
