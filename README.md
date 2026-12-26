@@ -189,6 +189,10 @@ python run_cross_dataset.py --source PEMS-BAY --target METR-LA
 
 ## Pipeline Integrity
 
+[![Research pipeline integrity](https://github.com/ali0786mehdi/robustness-in-spatio-temporal-gnn-traffic-forecasting/actions/workflows/research-integrity.yml/badge.svg)](https://github.com/ali0786mehdi/robustness-in-spatio-temporal-gnn-traffic-forecasting/actions/workflows/research-integrity.yml)
+
+Run `python -m unittest discover -s tests -v` from the repository root after installing the dependencies. These CPU-only synthetic regression tests check causal imputation, independent ARIMA forecast origins, chronological split integrity with train-only normalization, and preservation of combined experiment reports on a partial or failed run. They do not train the models or reproduce the reported dataset benchmark scores.
+
 All results are validated against research-grade standards:
 
 | Check | Status | Description |
