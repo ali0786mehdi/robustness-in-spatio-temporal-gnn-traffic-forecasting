@@ -1,8 +1,8 @@
 torch>=2.0
 numpy
-pandas
+pandas>=2.2,<3
 scikit-learn
-statsmodels
+statsmodels==0.14.5
 matplotlib
 seaborn
 scipy
