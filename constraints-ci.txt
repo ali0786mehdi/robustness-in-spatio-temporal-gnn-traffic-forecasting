@@ -1,0 +1,11 @@
+# Python 3.12 CPU environment verified by the regression suite.
+# These are not claimed to be the original paper's training environment.
+torch==2.16.0
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+statsmodels==0.14.5
+matplotlib==3.10.8
+seaborn==0.13.2
+scipy==1.17.0
+tqdm==4.70.2
